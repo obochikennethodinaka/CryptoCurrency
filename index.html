@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Professional Cryptocurrency Tracker - Real-time crypto prices, portfolio tracker, and market analysis">
+    <meta name="keywords" content="cryptocurrency, bitcoin, ethereum, crypto tracker, crypto prices">
+    <meta name="author" content="CryptoPro">
+    <title>CryptoPro - Professional Cryptocurrency Tracker</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Navbar Styling */
+        .navbar {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #fff, #a8c0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* Crypto Card Styling */
+        .crypto-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .crypto-card:hover {
+            transform: translateY(-5px);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Price Change Indicators */
+        .price-up {
+            color: #00ff88;
+            font-weight: 600;
+        }
+        
+        .price-down {
+            color: #ff4757;
+            font-weight: 600;
+        }
+        
+        /* Button Styling */
+        .btn-custom {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+        
+        /* Table Styling */
+        .table-custom {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .table-custom thead {
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+        
+        .table-custom tbody tr {
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .table-custom tbody tr:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .glass-card {
+                margin-bottom: 1rem;
+            }
+            
+            .crypto-card {
+                padding: 1rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+        
+        /* Loading Spinner */
+        .loader {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Modal Styling */
+        .modal-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 20px;
+        }
+        
+        .modal-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .modal-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #fff;
+            color: white;
+            box-shadow: none;
+        }
+        
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-coins me-2"></i>CryptoPro
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#home">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#market">Market</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#portfolio">Portfolio</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#" data-bs-toggle="modal" data-bs-target="#portfolioModal">
+                        <i class="fas fa-plus-circle"></i> Add Asset
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="home" class="min-vh-100 d-flex align-items-center pt-5">
+    <div class="container text-center text-white">
+        <div class="row">
+            <div class="col-12 fade-in-up">
+                <h1 class="display-3 fw-bold mb-4">Welcome to CryptoPro</h1>
+                <p class="lead mb-4">Real-time cryptocurrency prices, portfolio tracking, and market analysis</p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <button class="btn btn-custom" onclick="scrollToMarket()">
+                        <i class="fas fa-chart-line me-2"></i>View Market
+                    </button>
+                    <button class="btn btn-outline-light rounded-pill px-4 py-2" data-bs-toggle="modal" data-bs-target="#portfolioModal">
+                        <i class="fas fa-wallet me-2"></i>Track Portfolio
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="row mt-5 g-4">
+            <div class="col-md-3 col-6">
+                <div class="glass-card p-3">
+                    <i class="fas fa-chart-line fa-2x mb-2"></i>
+                    <h3 class="mb-0" id="totalCryptos">0</h3>
+                    <p class="mb-0">Cryptocurrencies</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="glass-card p-3">
+                    <i class="fas fa-dollar-sign fa-2x mb-2"></i>
+                    <h3 class="mb-0" id="totalVolume">$0B</h3>
+                    <p class="mb-0">24h Volume</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="glass-card p-3">
+                    <i class="fas fa-globe fa-2x mb-2"></i>
+                    <h3 class="mb-0" id="totalMarkets">0</h3>
+                    <p class="mb-0">Active Markets</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="glass-card p-3">
+                    <i class="fas fa-users fa-2x mb-2"></i>
+                    <h3 class="mb-0" id="portfolioValue">$0</h3>
+                    <p class="mb-0">Portfolio Value</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Market Section -->
+<section id="market" class="py-5">
+    <div class="container">
+        <h2 class="text-center text-white mb-5 fade-in-up">
+            <i class="fas fa-chart-line me-2"></i>Cryptocurrency Market
+        </h2>
+        
+        <!-- Search and Filter -->
+        <div class="row mb-4 fade-in-up">
+            <div class="col-md-6 mx-auto">
+                <input type="text" id="searchInput" class="form-control" placeholder="🔍 Search cryptocurrency...">
+            </div>
+        </div>
+        
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="loader"></div>
+        
+        <!-- Crypto Table -->
+        <div class="table-responsive fade-in-up">
+            <table class="table table-custom" id="cryptoTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Coin</th>
+                        <th>Price</th>
+                        <th>24h Change</th>
+                        <th>Market Cap</th>
+                        <th>24h Volume</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="cryptoTableBody">
+                    <tr>
+                        <td colspan="7" class="text-center">Loading cryptocurrencies...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Portfolio Section -->
+<section id="portfolio" class="py-5">
+    <div class="container">
+        <h2 class="text-center text-white mb-5 fade-in-up">
+            <i class="fas fa-wallet me-2"></i>My Portfolio
+        </h2>
+        
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="glass-card p-4 fade-in-up">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="text-white mb-0">Your Assets</h4>
+                        <button class="btn btn-custom btn-sm" data-bs-toggle="modal" data-bs-target="#portfolioModal">
+                            <i class="fas fa-plus"></i> Add Asset
+                        </button>
+                    </div>
+                    
+                    <div id="portfolioContent">
+                        <div class="text-center text-white">
+                            <i class="fas fa-folder-open fa-3x mb-3"></i>
+                            <p>No assets in portfolio yet. Add your first cryptocurrency!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Add Asset Modal -->
+<div class="modal fade" id="portfolioModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus-circle me-2"></i>Add Cryptocurrency to Portfolio</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addAssetForm">
+                    <div class="mb-3">
+                        <label class="form-label">Select Cryptocurrency</label>
+                        <select id="assetCrypto" class="form-control" required>
+                            <option value="">Choose cryptocurrency...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input type="number" id="assetAmount" class="form-control" placeholder="Enter amount" step="any" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Purchase Price (USD)</label>
+                        <input type="number" id="assetPrice" class="form-control" placeholder="Purchase price per coin" step="any" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-custom" onclick="addToPortfolio()">Add to Portfolio</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Global variables
+    let cryptocurrencies = [];
+    let portfolio = JSON.parse(localStorage.getItem('cryptoPortfolio')) || [];
+    let chart;
+
+    // Fetch cryptocurrency data from CoinGecko API
+    async function fetchCryptocurrencies() {
+        try {
+            document.getElementById('loadingSpinner').style.display = 'block';
+            const response = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false');
+            const data = await response.json();
+            cryptocurrencies = data;
+            displayCryptocurrencies(cryptocurrencies);
+            updateStats();
+            updatePortfolioDisplay();
+            populateCryptoSelect();
+            document.getElementById('loadingSpinner').style.display = 'none';
+        } catch (error) {
+            console.error('Error fetching crypto data:', error);
+            document.getElementById('cryptoTableBody').innerHTML = '<tr><td colspan="7" class="text-center text-white">Error loading data. Please refresh the page.</td></tr>';
+            document.getElementById('loadingSpinner').style.display = 'none';
+        }
+    }
+
+    // Display cryptocurrencies in table
+    function displayCryptocurrencies(cryptos) {
+        const tbody = document.getElementById('cryptoTableBody');
+        if (!cryptos || cryptos.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-white">No cryptocurrencies found</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = cryptos.map((crypto, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <img src="${crypto.image}" alt="${crypto.name}" width="30" height="30" class="me-2">
+                        <div>
+                            <strong>${crypto.name}</strong>
+                            <br>
+                            <small class="text-white-50">${crypto.symbol.toUpperCase()}</small>
+                        </div>
+                    </div>
+                </td>
+                <td>$${crypto.current_price.toLocaleString()}</td>
+                <td class="${crypto.price_change_percentage_24h >= 0 ? 'price-up' : 'price-down'}">
+                    ${crypto.price_change_percentage_24h >= 0 ? '▲' : '▼'} 
+                    ${Math.abs(crypto.price_change_percentage_24h).toFixed(2)}%
+                </td>
+                <td>$${crypto.market_cap.toLocaleString()}</td>
+                <td>$${crypto.total_volume.toLocaleString()}</td>
+                <td>
+                    <button class="btn btn-sm btn-success" onclick="quickAddToPortfolio('${crypto.id}', ${crypto.current_price})">
+                        <i class="fas fa-cart-plus"></i> Add
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Update statistics
+    function updateStats() {
+        if (cryptocurrencies.length > 0) {
+            document.getElementById('totalCryptos').textContent = cryptocurrencies.length;
+            const totalVolume = cryptocurrencies.reduce((sum, crypto) => sum + crypto.total_volume, 0);
+            document.getElementById('totalVolume').textContent = `$${(totalVolume / 1e9).toFixed(1)}B`;
+            document.getElementById('totalMarkets').textContent = cryptocurrencies.length * 2;
+        }
+        updatePortfolioValue();
+    }
+
+    // Update portfolio value
+    function updatePortfolioValue() {
+        let totalValue = 0;
+        portfolio.forEach(asset => {
+            const currentCrypto = cryptocurrencies.find(c => c.id === asset.id);
+            if (currentCrypto) {
+                totalValue += asset.amount * currentCrypto.current_price;
+            }
+        });
+        document.getElementById('portfolioValue').textContent = `$${totalValue.toFixed(2)}`;
+        return totalValue;
+    }
+
+    // Update portfolio display
+    function updatePortfolioDisplay() {
+        const portfolioContent = document.getElementById('portfolioContent');
+        
+        if (portfolio.length === 0) {
+            portfolioContent.innerHTML = `
+                <div class="text-center text-white">
+                    <i class="fas fa-folder-open fa-3x mb-3"></i>
+                    <p>No assets in portfolio yet. Add your first cryptocurrency!</p>
+                </div>
+            `;
+            return;
+        }
+        
+        let totalValue = 0;
+        const portfolioItems = portfolio.map(asset => {
+            const currentCrypto = cryptocurrencies.find(c => c.id === asset.id);
+            if (!currentCrypto) return '';
+            
+            const currentPrice = currentCrypto.current_price;
+            const value = asset.amount * currentPrice;
+            const purchaseValue = asset.amount * asset.purchasePrice;
+            const profitLoss = value - purchaseValue;
+            const profitLossPercent = (profitLoss / purchaseValue) * 100;
+            totalValue += value;
+            
+            return `
+                <div class="crypto-card mb-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center">
+                                <img src="${currentCrypto.image}" width="40" height="40" class="me-2 rounded-circle">
+                                <div>
+                                    <h6 class="mb-0 text-white">${currentCrypto.name}</h6>
+                                    <small class="text-white-50">${currentCrypto.symbol.toUpperCase()}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <p class="mb-0 text-white">Amount: ${asset.amount}</p>
+                            <small class="text-white-50">${asset.amount * currentPrice} USD</small>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="mb-0 ${profitLoss >= 0 ? 'price-up' : 'price-down'}">
+                                ${profitLoss >= 0 ? '▲' : '▼'} $${Math.abs(profitLoss).toFixed(2)}
+                            </p>
+                            <small class="${profitLoss >= 0 ? 'price-up' : 'price-down'}">
+                                ${profitLossPercent >= 0 ? '+' : ''}${profitLossPercent.toFixed(2)}%
+                            </small>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-danger btn-sm" onclick="removeFromPortfolio('${asset.id}')">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        portfolioContent.innerHTML = `
+            <div class="mb-4 p-3 glass-card">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <h5 class="text-white">Total Value</h5>
+                        <h3 class="text-white">$${totalValue.toFixed(2)}</h3>
+                    </div>
+                    <div class="col-md-4">
+                        <h5 class="text-white">Total Investment</h5>
+                        <h3 class="text-white">$${portfolio.reduce((sum, a) => sum + (a.amount * a.purchasePrice), 0).toFixed(2)}</h3>
+                    </div>
+                    <div class="col-md-4">
+                        <h5 class="text-white">Total P/L</h5>
+                        <h3 class="${totalValue - portfolio.reduce((sum, a) => sum + (a.amount * a.purchasePrice), 0) >= 0 ? 'price-up' : 'price-down'}">
+                            ${(totalValue - portfolio.reduce((sum, a) => sum + (a.amount * a.purchasePrice), 0)) >= 0 ? '+' : ''}$${(totalValue - portfolio.reduce((sum, a) => sum + (a.amount * a.purchasePrice), 0)).toFixed(2)}
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            ${portfolioItems}
+        `;
+    }
+
+    // Populate cryptocurrency select dropdown
+    function populateCryptoSelect() {
+        const select = document.getElementById('assetCrypto');
+        select.innerHTML = '<option value="">Choose cryptocurrency...</option>' + 
+            cryptocurrencies.map(crypto => `
+                <option value="${crypto.id}" data-price="${crypto.current_price}">
+                    ${crypto.name} (${crypto.symbol.toUpperCase()}) - $${crypto.current_price}
+                </option>
+            `).join('');
+        
+        // Auto-fill price when crypto is selected
+        select.addEventListener('change', function() {
+            const selectedOption = select.options[select.selectedIndex];
+            const price = selectedOption.getAttribute('data-price');
+            if (price) {
+                document.getElementById('assetPrice').value = price;
+            }
+        });
+    }
+
+    // Add to portfolio
+    function addToPortfolio() {
+        const cryptoId = document.getElementById('assetCrypto').value;
+        const amount = parseFloat(document.getElementById('assetAmount').value);
+        const purchasePrice = parseFloat(document.getElementById('assetPrice').value);
+        
+        if (!cryptoId || !amount || !purchasePrice) {
+            alert('Please fill all fields');
+            return;
+        }
+        
+        const existingAsset = portfolio.find(a => a.id === cryptoId);
+        
+        if (existingAsset) {
+            existingAsset.amount += amount;
+            existingAsset.purchasePrice = (existingAsset.purchasePrice * existingAsset.originalAmount + purchasePrice * amount) / (existingAsset.amount);
+            existingAsset.originalAmount = existingAsset.amount;
+        } else {
+            portfolio.push({
+                id: cryptoId,
+                amount: amount,
+                purchasePrice: purchasePrice,
+                originalAmount: amount
+            });
+        }
+        
+        localStorage.setItem('cryptoPortfolio', JSON.stringify(portfolio));
+        updatePortfolioDisplay();
+        updatePortfolioValue();
+        
+        // Close modal and reset form
+        const modal = bootstrap.Modal.getInstance(document.getElementById('portfolioModal'));
+        modal.hide();
+        document.getElementById('addAssetForm').reset();
+        
+        // Show success message
+        alert('Asset added to portfolio successfully!');
+    }
+    
+    // Quick add to portfolio
+    function quickAddToPortfolio(cryptoId, currentPrice) {
+        const amount = prompt('Enter amount of cryptocurrency:', '1');
+        if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
+            const existingAsset = portfolio.find(a => a.id === cryptoId);
+            
+            if (existingAsset) {
+                existingAsset.amount += parseFloat(amount);
+                existingAsset.purchasePrice = (existingAsset.purchasePrice * existingAsset.originalAmount + currentPrice * parseFloat(amount)) / (existingAsset.amount);
+                existingAsset.originalAmount = existingAsset.amount;
+            } else {
+                portfolio.push({
+                    id: cryptoId,
+                    amount: parseFloat(amount),
+                    purchasePrice: currentPrice,
+                    originalAmount: parseFloat(amount)
+                });
+            }
+            
+            localStorage.setItem('cryptoPortfolio', JSON.stringify(portfolio));
+            updatePortfolioDisplay();
+            updatePortfolioValue();
+            alert('Asset added to portfolio!');
+        }
+    }
+    
+    // Remove from portfolio
+    function removeFromPortfolio(cryptoId) {
+        if (confirm('Are you sure you want to remove this asset from your portfolio?')) {
+            portfolio = portfolio.filter(a => a.id !== cryptoId);
+            localStorage.setItem('cryptoPortfolio', JSON.stringify(portfolio));
+            updatePortfolioDisplay();
+            updatePortfolioValue();
+        }
+    }
+    
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const filtered = cryptocurrencies.filter(crypto => 
+            crypto.name.toLowerCase().includes(searchTerm) || 
+            crypto.symbol.toLowerCase().includes(searchTerm)
+        );
+        displayCryptocurrencies(filtered);
+    });
+    
+    // Scroll to market section
+    function scrollToMarket() {
+        document.getElementById('market').scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    // Refresh data every 60 seconds
+    setInterval(() => {
+        fetchCryptocurrencies();
+    }, 60000);
+    
+    // Initial load
+    fetchCryptocurrencies();
+</script>
+
+</body>
+</html>
